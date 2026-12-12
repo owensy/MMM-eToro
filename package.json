@@ -1,6 +1,6 @@
 {
   "name": "mmm-etoro",
-  "version": "1.1.6",
+  "version": "1.1.7",
   "description": "MagicMirror² module to display eToro portfolio positions.",
   "type": "commonjs",
   "main": "MMM-eToro.js",
@@ -28,10 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.0.3",
-    "globals": "^17.4.0"
-  },
-  "dependencies": {
-    "uuid": "^13.0.0"
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0"
   }
 }

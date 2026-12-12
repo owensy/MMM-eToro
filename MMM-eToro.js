@@ -27,6 +27,12 @@ Module.register("MMM-eToro", {
             return wrapper;
         }
 
+        if (this.error) {
+            wrapper.textContent = this.error;
+            wrapper.className = "dimmed xsmall";
+            return wrapper;
+        }
+
         if (this.portfolioData.length === 0) {
             wrapper.innerHTML = "No Open Positions Found";
             wrapper.className = "dimmed xsmall";
@@ -100,7 +106,13 @@ Module.register("MMM-eToro", {
     socketNotificationReceived: function(notification, payload) {
         if (notification === "ETORO_DATA_RESULT") {
             this.portfolioData = payload;
-            this.loaded = true; 
+            this.error = null;
+            this.loaded = true;
+            this.updateDom();
+        }
+        if (notification === "ETORO_ERROR") {
+            this.error = payload;
+            this.loaded = true;
             this.updateDom();
         }
     }

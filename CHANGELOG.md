@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.7] - 2026-12-12
+### Changed
+- **No runtime dependencies:** Replaced the `uuid` package with Node's built-in `crypto.randomUUID()`. `npm install` is no longer needed to run the module.
+- **Dependency Update:** Upgraded `eslint` to `^10.16.0` and `globals` to `^17.15.0`.
+### Fixed
+- **`demo` option:** it was documented but ignored (the real account was always used). `demo: true` now reads the virtual portfolio.
+- **Error messages:** API errors (e.g. an expired key) and network failures are now shown on the mirror instead of "No Open Positions Found" or a stuck "Syncing Assets...".
+- **Dependabot:** `.github/dependabot.yml` was saved as a single line and couldn't be parsed; it is now valid YAML.
+
 ## [1.1.6] - 2026-03-07
 ### Changed
 - **Linter Compliance:** Explicitly defined `"type": "commonjs"` in `package.json` to satisfy 2026 standards while maintaining MagicMirror core compatibility.

@@ -1,5 +1,5 @@
 const NodeHelper = require("node_helper");
-const { v4: uuidv4 } = require("uuid");
+const { randomUUID } = require("node:crypto");
 
 module.exports = NodeHelper.create({
 	socketNotificationReceived: function (notification, payload) {
@@ -7,18 +7,24 @@ module.exports = NodeHelper.create({
 	},
 
 	async fetchEtoroData (config) {
-		const pnlUrl = "https://public-api.etoro.com/api/v1/trading/info/real/pnl";
+		const account = config.demo ? "demo" : "real";
+		const pnlUrl = `https://public-api.etoro.com/api/v1/trading/info/${account}/pnl`;
 		const metaUrl = "https://public-api.etoro.com/api/v1/market-data/instruments";
 		const headers = {
 			"x-api-key": config.apiKey,
 			"x-user-key": config.userKey,
-			"x-request-id": uuidv4(),
+			"x-request-id": randomUUID(),
 			"Accept": "application/json"
 		};
 
 		try {
 			const pnlRes = await fetch(pnlUrl, { headers });
-			const pnlData = await pnlRes.json();
+			const pnlData = await pnlRes.json().catch(() => ({}));
+			if (!pnlRes.ok) {
+				const reason = pnlData.errorMessage || pnlData.errorCode || pnlRes.statusText;
+				console.error(`[MMM-eToro] eToro API returned HTTP ${pnlRes.status}: ${reason}`);
+				return this.sendSocketNotification("ETORO_ERROR", `eToro error (${pnlRes.status}): ${reason}`);
+			}
 			const positions = pnlData.clientPortfolio?.positions || [];
 			const activePositions = positions.filter((p) => p.amount > 0);
 
@@ -64,6 +70,7 @@ module.exports = NodeHelper.create({
 			this.sendSocketNotification("ETORO_DATA_RESULT", grouped);
 		} catch (error) {
 			console.error("[MMM-eToro] Fetch Error:", error);
+			this.sendSocketNotification("ETORO_ERROR", "Couldn't reach eToro. Retrying…");
 		}
 	}
 });
